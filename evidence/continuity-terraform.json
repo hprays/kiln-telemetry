@@ -1,0 +1,52 @@
+{
+  "source_commit": "b1b9091d91567e6849a1d4287cf47b941113ef46",
+  "archive_sha256": "c2fe916877fdb5e5ad9e8949186798ce8d657403b15638430ee54aa8c6f3652c",
+  "tracked_files": 132,
+  "extract_utc": "2026-11-30T07:16:06+00:00",
+  "path_contains_spaces_and_korean": true,
+  "gateway_port": 18470,
+  "empty_provider_state_and_runtime": true,
+  "init": "success; original dependency lock file preserved",
+  "static_checks": {
+    "fmt": "pass",
+    "validate": "pass",
+    "tflint": {
+      "issues": [],
+      "errors": []
+    }
+  },
+  "plan_policy": [
+    "PASS loopback-only, distinct-unprivileged-port, topology-budget",
+    "PASS rejected test plan for loopback-only",
+    "PASS rejected test plan for distinct-unprivileged-port"
+  ],
+  "created": [
+    "shell_script.api[0]",
+    "shell_script.api[1]",
+    "shell_script.backups",
+    "shell_script.credential",
+    "shell_script.gateway",
+    "shell_script.store"
+  ],
+  "smoke": {
+    "seeded_kilns": 6,
+    "seeded_observations": 2160,
+    "write": 201,
+    "replay": 200,
+    "conflict": 409,
+    "replicas": [
+      "kiln-1",
+      "kiln-2"
+    ],
+    "persisted_points_for_smoke_run": 1
+  },
+  "dashboard_status": 200,
+  "steady_noop_resources": 6,
+  "post_drill_noop_resources": 6,
+  "teardown": {
+    "state_resources": 0,
+    "runtime_removed": true,
+    "listeners_closed": true
+  },
+  "finished_utc": "2026-11-30T07:20:17+00:00"
+}

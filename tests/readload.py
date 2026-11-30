@@ -6,7 +6,7 @@ import math
 import time
 from pathlib import Path
 
-from measure import percentile, request, save_result, utc_now
+from measure import percentile, request, save_result, utc_now, valid_summary
 from process_stats import sample_processes
 
 
@@ -14,12 +14,7 @@ def sample(port, due):
     start = time.perf_counter()
     status, node, body, http_ms = request(port, "GET", "/api/summary")
     finish = time.perf_counter()
-    kilns = body.get("kilns", [])
-    ok = (status == 200 and isinstance(kilns, list) and len(kilns) == 6
-          and all(isinstance(k, dict) for k in kilns)
-          and {k.get("kiln_id") for k in kilns} == {f"K{i:02d}" for i in range(1, 7)}
-          and body.get("reading_count") == sum(k.get("reading_count", 0) for k in kilns))
-    return ok, node, http_ms, (finish - due) * 1000, finish, start
+    return valid_summary(status, body), node, http_ms, (finish - due) * 1000, finish, start
 
 
 def metrics(ports):

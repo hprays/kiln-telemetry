@@ -99,6 +99,22 @@ flowchart TD
 
 개선 코드도 빈 Terraform 환경에서 초기화와 생성 및 삭제를 다시 확인했다. [신규 설치 재시험](evidence/optimized-fresh.json)
 
+## 동시 부하와 실제 접속 경로 복구
+
+**동시 부하.** 합성 관측 23773건으로 시작해 센서 초당 60건과 요약 조회 초당 20회를 12초 동안 함께 제공했다. 동일한 입력률로 연속 3회 실행했고 관측 이력은 회차마다 720건씩 늘었다. 요약 캐시는 기본값인 4초였다. 응답 지연은 요청 예정 시각을 기준으로 재고 유효 응답이 200ms 안에 도착해야 성공으로 셌다.
+
+| 회차 | 요약 조회 p95 | 200ms 이내 유효 조회 | 최종 센서 저장 | 최대 대기열 |
+|---|---:|---:|---:|---:|
+| 1 | 47.9ms | 240/240건 | 720/720건 | 12건 |
+| 2 | 48.9ms | 240/240건 | 720/720건 | 12건 |
+| 3 | 43.9ms | 240/240건 | 720/720건 | 12건 |
+
+세 회차 모두 종료 시 대기열과 저장 누락·중복은 0건이었다. 이 결과의 범위는 동일 PC에서 실행한 12초 회차다. [1회](evidence/mixed-1/summary.json) · [2회](evidence/mixed-2/summary.json) · [3회](evidence/mixed-3/summary.json)
+
+**같은 주소에서 복구.** 합성 데이터만 있는 별도 배포에서 두 수집기를 종료하고 주 DB를 보존 경로로 옮겼다. 게이트웨이 프로세스는 계속 실행했다. DB를 기존 위치에 복원한 뒤 같은 게이트웨이에서 올바른 건수와 리비전으로 응답하는지 확인했다. 장애 요청부터 정상 응답까지 **1.6561초**, 처음 관측한 503부터 복원된 200까지 **1.2442초**였다. 체크포인트의 마지막 커밋과 장애 선언 사이는 **1.3128초**였다.
+
+복원한 2167건의 전체 행 해시는 백업과 일치했다. 체크포인트 이후에 커밋한 6건은 보관해 둔 시험용 페이로드로 다시 보냈다. 첫 전송은 201, 같은 내용의 재전송은 200과 중복 6건으로 응답했다. 이 수동 재전송 결과는 센서가 이미 확인한 값을 자동으로 보존한다는 뜻이 아니다. 후속 Terraform 계획의 변경은 없었고 실험용 자원과 포트를 정리했다. [복구 시험](evidence/recovery-cutover/summary.json) · [게이트웨이 요청 원자료](evidence/recovery-cutover/gateway-probes.csv) · [Terraform 증빙](evidence/continuity-terraform.json)
+
 ## 실행
 
 Windows 10 또는 11, Python 3.10 이상, Terraform 1.9 이상 2.0 미만이 필요하다. 정적 분석에는 TFLint를 사용한다. 최초 `init`은 provider를 받아야 한다. 아래 명령은 프로젝트 루트에서 PowerShell로 실행한다. [도구 버전과 배포처](THIRD_PARTY.md)
@@ -138,6 +154,13 @@ python tests/viewer_growth.py --viewers 10 --out .runs/viewers-ten
 python tests/recovery.py --out .runs/recovery
 ./checks/access_controls.ps1 -OutFile .runs/access.json
 ./checks/host_resources.ps1 -OutFile .runs/cost.json
+```
+
+아래 명령은 별도 폴더에 18470번 포트로 배포한 수집기 2대에서 실행한다. 복구 시험에는 합성 데이터만 사용하고 시험을 시작하기 전에 다른 송신 작업을 멈춘다.
+
+```powershell
+python tests/experiment.py load --port 18470 --label mixed --ticks 120 --hz 10 --batch 12 --read-rate 20 --out .runs/mixed
+python tests/recovery_cutover.py --port 18470 --disposable --out .runs/recovery-cutover
 ```
 
 각 실행의 출력 경로를 새 디렉터리로 지정한다. `terraform -chdir=terraform destroy`는 관리 중인 실습 프로세스와 서버 DB·백업을 삭제한다. 센서 대기열과 검증 결과는 `.runs/`에 남는다. 보존할 실제 데이터 대신 이 프로젝트가 생성한 실습 데이터로 실행한다.

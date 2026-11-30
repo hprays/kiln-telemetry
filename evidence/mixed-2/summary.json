@@ -1,0 +1,61 @@
+{
+  "scenario": "load",
+  "label": "mixed-2",
+  "start_utc": "2026-11-30T07:19:22.676Z",
+  "end_utc": "2026-11-30T07:19:34.745Z",
+  "firing_id": "run-3209b11e33974e",
+  "sensors": 6,
+  "ticks_per_sensor": 120,
+  "offered_hz_per_sensor": 10.0,
+  "batch_max": 12,
+  "flush_ms": 200,
+  "duration_s": 11.996,
+  "client_ack_window_s": 11.9666,
+  "acknowledged": 720,
+  "records_per_s": 60.168,
+  "attempts": 60,
+  "ack_saved_requests": 60,
+  "status_counts": {
+    "201": 60
+  },
+  "deduplicated_on_server": 0,
+  "client_ack_p50_ms": 72.12,
+  "client_ack_p95_ms": 158.109,
+  "client_ack_max_ms": 172.101,
+  "ok_post_p95_ms": 55.737,
+  "max_outbox_observed": 12,
+  "outbox_remaining": 0,
+  "db_check": {
+    "expected": 720,
+    "stored_rows": 720,
+    "stored_keys": 720,
+    "missing": 0,
+    "unexpected": 0,
+    "duplicate_rows": 0
+  },
+  "chart_check": {
+    "kiln": "K03",
+    "points": 120,
+    "times_sequences_temperatures_match": true
+  },
+  "probe_total": 240,
+  "probe_ok": 240,
+  "probe_availability_pct": 100.0,
+  "probe_p95_ms": 48.209,
+  "fault": null,
+  "events": [],
+  "errors": [],
+  "mixed_read_slo": {
+    "offered_per_s": 20,
+    "window_s": 12.0,
+    "offered": 240,
+    "http_valid": 240,
+    "unsent": 0,
+    "valid_scheduled_p95_ms": 48.903,
+    "within_200_ms": 240,
+    "within_200_ms_pct": 100.0,
+    "target_pct": 99,
+    "target_met": true
+  },
+  "starting_observation_count": 24493
+}

@@ -2,15 +2,17 @@
 import argparse
 import collections
 import json
+import math
 import subprocess
 import sys
 import threading
 import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
-from measure import ROOT, STATE, percentile, readback, request, save_result, sensor_readings, utc_now, write_csv
+from measure import ROOT, STATE, percentile, readback, request, save_result, sensor_readings, utc_now, valid_summary, write_csv
 from sensor import Outbox, sender
 
 
@@ -29,6 +31,32 @@ def probe(port, done, active, log):
                     "ok": int(status == 200 and "kilns" in body), "status": status,
                     "node": node, "http_ms": elapsed})
         done.wait(max(0, 0.1 - (time.perf_counter() - start)))
+
+
+def scheduled_probes(port, active, seconds, rate, log):
+    def sample(due):
+        start = time.perf_counter()
+        status, node, body, elapsed = request(port, "GET", "/api/summary", timeout=2)
+        finish = time.perf_counter()
+        return {"scheduled_s": round(due - active, 4), "t_s": round(start - active, 4),
+                "end_s": round(finish - active, 4), "ok": int(valid_summary(status, body)),
+                "status": status, "node": node, "http_ms": elapsed,
+                "scheduled_ms": round((finish - due) * 1000, 3)}
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        pending = set()
+        for index in range(math.ceil(seconds * rate)):
+            due = active + index / rate
+            time.sleep(max(0, due - time.perf_counter()))
+            done = {work for work in pending if work.done()}
+            log.extend(work.result() for work in done)
+            pending -= done
+            if len(pending) >= 24:
+                log.append({"scheduled_s": round(due - active, 4), "ok": 0, "status": "unsent"})
+            else:
+                pending.add(pool.submit(sample, due))
+        log.extend(work.result() for work in pending)
+    log.sort(key=lambda row: row["scheduled_s"])
 
 
 def fault(active, stop, queue_path, events, errors):
@@ -81,7 +109,11 @@ def run(args):
     active = time.perf_counter()
     load = threading.Thread(target=sender, args=(spool, args.port, token, args.batch, args.flush_ms / 1000,
                                                  hold_ack, stop, attempts, errors, active))
-    watcher = threading.Thread(target=probe, args=(args.port, done, active, probes))
+    if args.read_rate:
+        watcher = threading.Thread(target=scheduled_probes,
+                                   args=(args.port, active, args.ticks / args.hz, args.read_rate, probes))
+    else:
+        watcher = threading.Thread(target=probe, args=(args.port, done, active, probes))
     injector = threading.Thread(target=fault, args=(active, done, spool, events, errors))
     load.start()
     watcher.start()
@@ -108,7 +140,9 @@ def run(args):
         stop.set()
         load.join(timeout=args.drain_timeout + 5)
         done.set()
-        watcher.join(timeout=3)
+        watcher.join(timeout=10 if args.read_rate else 5)
+        if watcher.is_alive():
+            errors.append("read probe worker did not finish")
         if injector.is_alive():
             injector.join(timeout=32)
     duration = time.perf_counter() - active
@@ -117,7 +151,10 @@ def run(args):
     producer.close()
     write_csv(folder / "attempts.csv", attempts,
               ["t_s","status","node","records","http_ms","accepted","duplicates","ack_saved","pending"])
-    write_csv(folder / "probes.csv", probes, ["t_s","end_s","ok","status","node","http_ms"])
+    probe_fields = ["t_s", "end_s", "ok", "status", "node", "http_ms"]
+    if args.read_rate:
+        probe_fields += ["scheduled_s", "scheduled_ms"]
+    write_csv(folder / "probes.csv", probes, probe_fields)
     receipt_rows = [{"kiln": k, "sequence": n, "produced_unix_ns": c, "ack_unix_ns": a,
                      "ack_ms": round((a-c)/1e6, 3)} for k,n,c,a in receipts]
     write_csv(folder / "acks.csv", receipt_rows, ["kiln","sequence","produced_unix_ns","ack_unix_ns","ack_ms"])
@@ -165,6 +202,20 @@ def run(args):
               "probe_availability_pct": round(100 * len(good)/len(probes), 3) if probes else None,
               "probe_p95_ms": percentile([p["http_ms"] for p in good], 95), "fault": fault_summary, "events": events,
               "errors": errors}
+    if args.read_rate:
+        offered = math.ceil(args.ticks / args.hz * args.read_rate)
+        if len(probes) != offered:
+            errors.append("scheduled read accounting did not match the configured workload")
+        within = sum(p["scheduled_ms"] <= 200 for p in good)
+        result["mixed_read_slo"] = {
+            "offered_per_s": args.read_rate, "window_s": args.ticks / args.hz,
+            "offered": offered, "http_valid": len(good),
+            "unsent": sum(p["status"] == "unsent" for p in probes),
+            "valid_scheduled_p95_ms": percentile([p["scheduled_ms"] for p in good], 95),
+            "within_200_ms": within, "within_200_ms_pct": round(within / offered * 100, 3),
+            "target_pct": 99, "target_met": within >= 0.99 * offered,
+        }
+        result["starting_observation_count"] = precheck["reading_count"]
     save_result(folder, result)
     if (errors or load.is_alive() or remaining or check["missing"] or check["unexpected"] or
             check["duplicate_rows"] or not chart_ok or len(receipts) != len(expected)):
@@ -181,6 +232,7 @@ def main():
     ap.add_argument("--hz", type=float, default=10, help="samples/s per sensor; 0 enqueues immediately")
     ap.add_argument("--batch", type=int, default=12)
     ap.add_argument("--flush-ms", type=float, default=200)
+    ap.add_argument("--read-rate", type=int, default=0, help="offer scheduled summary requests per second during load")
     ap.add_argument("--drain-timeout", type=float, default=90,
                     help="seconds to wait for delivery after production stops")
     args = ap.parse_args()
@@ -188,6 +240,9 @@ def main():
             and 0 <= args.flush_ms <= 5000 and 5 <= args.drain_timeout <= 180
             and 1024 <= args.port <= 65535):
         ap.error("parameter outside the bounded local test range")
+    if args.read_rate and (args.scenario != "load" or args.hz <= 0 or not 1 <= args.read_rate <= 100
+                           or args.ticks / args.hz > 180):
+        ap.error("scheduled reads require load mode, a positive sensor rate and a window up to 180 seconds")
     run(args)
 
 

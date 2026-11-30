@@ -51,6 +51,16 @@ def request(port, method, path, payload=None, token=None, timeout=2.0):
     return status, node, data, round((time.perf_counter() - start) * 1000, 3)
 
 
+def valid_summary(status, body):
+    if status != 200 or not isinstance(body, dict):
+        return False
+    kilns = body.get("kilns", [])
+    return (isinstance(kilns, list) and len(kilns) == 6
+            and all(isinstance(k, dict) and isinstance(k.get("reading_count"), int) for k in kilns)
+            and {k.get("kiln_id") for k in kilns} == {f"K{i:02d}" for i in range(1, 7)}
+            and body.get("reading_count") == sum(k["reading_count"] for k in kilns))
+
+
 def sensor_readings(firing, sequence, observed):
     # Accelerated synthetic firing. All comparisons use the same deterministic values.
     step = min(sequence - 1, 59)
