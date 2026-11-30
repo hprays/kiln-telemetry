@@ -13,6 +13,10 @@ from pathlib import Path
 KINDS = ("heating", "holding", "cooling")
 KILNS = tuple(f"K{number:02d}" for number in range(1, 7))
 FIELDS = ("kiln_id", "firing_id", "sequence", "observed_at", "phase", "temperature_c")
+NEWER_KEY = """
+    (excluded.observed_at, excluded.firing_id, excluded.sequence) >
+    (kiln_summary.observed_at, kiln_summary.firing_id, kiln_summary.sequence)
+"""
 UTC_FORMAT = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|\+00:00)")
 
 
@@ -75,6 +79,68 @@ def seed_rows(now):
                    phase, round(temp, 1))
 
 
+def has_summary_trigger(connection):
+    return connection.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='trigger' AND name='readings_insert_summary'"
+    ).fetchone() is not None
+
+
+def build_read_model(connection):
+    # The trigger and backfill become visible together, including during a rolling restart.
+    if has_summary_trigger(connection):
+        return
+    connection.execute("""
+        CREATE TABLE kiln_summary (
+            kiln_id TEXT PRIMARY KEY,
+            observed_at TEXT NOT NULL,
+            firing_id TEXT NOT NULL,
+            sequence INTEGER NOT NULL,
+            peak_c REAL NOT NULL,
+            reading_count INTEGER NOT NULL
+        ) WITHOUT ROWID
+    """)
+    connection.execute("""
+        INSERT INTO kiln_summary (kiln_id, observed_at, firing_id, sequence, peak_c, reading_count)
+        WITH ranked AS (
+            SELECT kiln_id, observed_at, firing_id, sequence,
+                   ROW_NUMBER() OVER (
+                       PARTITION BY kiln_id ORDER BY observed_at DESC, firing_id DESC, sequence DESC
+                   ) AS position,
+                   MAX(temperature_c) OVER (PARTITION BY kiln_id) AS peak_c,
+                   COUNT(*) OVER (PARTITION BY kiln_id) AS reading_count
+              FROM readings
+        )
+        SELECT kiln_id, observed_at, firing_id, sequence, peak_c, reading_count
+          FROM ranked WHERE position = 1
+    """)
+    connection.execute("""
+        CREATE INDEX readings_curve_time
+            ON readings(kiln_id, firing_id, observed_at DESC, sequence DESC)
+    """)
+    # INSERT is the only change to the observation log. Duplicate retries do not reach the trigger.
+    connection.execute(f"""
+        CREATE TRIGGER readings_insert_summary AFTER INSERT ON readings
+        BEGIN
+            INSERT INTO kiln_summary (kiln_id, observed_at, firing_id, sequence, peak_c, reading_count)
+                 VALUES (NEW.kiln_id, NEW.observed_at, NEW.firing_id, NEW.sequence, NEW.temperature_c, 1)
+            ON CONFLICT (kiln_id) DO UPDATE SET
+                observed_at = CASE WHEN {NEWER_KEY} THEN excluded.observed_at ELSE kiln_summary.observed_at END,
+                firing_id = CASE WHEN {NEWER_KEY} THEN excluded.firing_id ELSE kiln_summary.firing_id END,
+                sequence = CASE WHEN {NEWER_KEY} THEN excluded.sequence ELSE kiln_summary.sequence END,
+                peak_c = MAX(kiln_summary.peak_c, excluded.peak_c),
+                reading_count = kiln_summary.reading_count + 1;
+        END
+    """)
+
+
+def prepare(path):
+    with closing(connect(path, "rw")) as connection, connection:
+        if not has_summary_trigger(connection):
+            connection.execute("BEGIN IMMEDIATE")
+            build_read_model(connection)
+        metadata(connection)
+
+
 def seed(path):
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     with closing(connect(path, "rwc")) as connection, connection:
@@ -84,6 +150,7 @@ def seed(path):
             "revision INTEGER NOT NULL, updated_at TEXT NOT NULL)"
         )
         if connection.execute("SELECT 1 FROM metadata WHERE id=1").fetchone():
+            build_read_model(connection)
             return status_conn(connection)
         connection.execute(
             "CREATE TABLE readings (kiln_id TEXT NOT NULL, firing_id TEXT NOT NULL, "
@@ -94,6 +161,7 @@ def seed(path):
         now = datetime.now(timezone.utc)
         connection.executemany("INSERT INTO readings VALUES (?,?,?,?,?,?)", seed_rows(now))
         connection.execute("INSERT INTO metadata VALUES (1,1,?)", (stamp(now),))
+        build_read_model(connection)
         return status_conn(connection)
 
 
@@ -156,17 +224,11 @@ def summary(path):
         connection.execute("BEGIN")
         info = metadata(connection)
         kilns = [dict(row) for row in connection.execute("""
-            WITH ranked AS (
-                SELECT kiln_id, firing_id, sequence, observed_at, phase, temperature_c,
-                       ROW_NUMBER() OVER (
-                           PARTITION BY kiln_id ORDER BY observed_at DESC, firing_id DESC, sequence DESC
-                       ) AS position,
-                       MAX(temperature_c) OVER (PARTITION BY kiln_id) AS peak_c,
-                       COUNT(*) OVER (PARTITION BY kiln_id) AS reading_count
-                  FROM readings
-            )
-            SELECT kiln_id, firing_id, sequence, observed_at, phase, temperature_c, peak_c, reading_count
-              FROM ranked WHERE position = 1 ORDER BY kiln_id
+            SELECT s.kiln_id, s.firing_id, s.sequence, s.observed_at, r.phase, r.temperature_c,
+                   s.peak_c, s.reading_count
+              FROM kiln_summary AS s
+              JOIN readings AS r USING (kiln_id, firing_id, sequence)
+             ORDER BY s.kiln_id
         """)]
         return {**info, "simulated": True, "reading_count": sum(k["reading_count"] for k in kilns),
                 "kilns": kilns}

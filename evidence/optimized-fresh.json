@@ -1,0 +1,55 @@
+{
+  "source_commit": "02f45dbdb0e2d6f4b0038d7bac9bb25cffb29206",
+  "archive_sha256": "4fe436600fe125b341627555ca320f5df2f4b3c48405e20db24e41fe8f8021ab",
+  "tracked_files": 116,
+  "extract_utc": "2026-11-30T06:50:38+00:00",
+  "path_contains_spaces_and_korean": true,
+  "gateway_port": 18470,
+  "overlaid_app_sha256": {
+    "storage.py": "a2057c6644a1e708ee788f259bb8b0f5ca59be84243ec380521a424017bf9ed4",
+    "server.py": "a1acf6e1aa0e61b4ea0d2f79c6def3a74bae0d2bd69d570d1b621a56a4c286ac"
+  },
+  "empty_provider_state_and_runtime": true,
+  "init": "success; original dependency lock file preserved",
+  "static_checks": {
+    "fmt": "pass",
+    "validate": "pass",
+    "tflint": {
+      "issues": [],
+      "errors": []
+    }
+  },
+  "plan_policy": [
+    "PASS loopback-only, distinct-unprivileged-port, topology-budget",
+    "PASS rejected test plan for loopback-only",
+    "PASS rejected test plan for distinct-unprivileged-port"
+  ],
+  "created": [
+    "shell_script.api[0]",
+    "shell_script.api[1]",
+    "shell_script.backups",
+    "shell_script.credential",
+    "shell_script.gateway",
+    "shell_script.store"
+  ],
+  "smoke": {
+    "seeded_kilns": 6,
+    "seeded_observations": 2160,
+    "write": 201,
+    "replay": 200,
+    "conflict": 409,
+    "replicas": [
+      "kiln-1",
+      "kiln-2"
+    ],
+    "persisted_points_for_smoke_run": 1
+  },
+  "dashboard_status": 200,
+  "steady_noop_resources": 6,
+  "teardown": {
+    "state_resources": 0,
+    "runtime_removed": true,
+    "listeners_closed": true
+  },
+  "finished_utc": "2026-11-30T06:51:08+00:00"
+}

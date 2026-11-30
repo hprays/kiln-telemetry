@@ -1,0 +1,66 @@
+{
+  "kind": "isolated_restore_from_live_primary",
+  "start_utc": "2026-11-30T06:48:52.373Z",
+  "end_utc": "2026-11-30T06:48:54.655Z",
+  "scope": "RTO ends at validated recovery API response; DNS/client cutover and detection are excluded.",
+  "checkpoint_stored_in_terraform_backup_dir": true,
+  "snapshot_count": 24847,
+  "restored_count": 24847,
+  "checkpoint_revision": 94,
+  "last_committed_primary_revision": 95,
+  "recovered_revision": 94,
+  "checkpoint_bytes": 3203072,
+  "rpo_s": 1.4448,
+  "rpo_definition": "declared failure UTC minus newest committed checkpoint UTC",
+  "rto_s": 0.6468,
+  "post_checkpoint_rows_lost_in_recovery_copy": 6,
+  "checkpoint_logical_sha256": "435c0e26df0c1e2cfcc4922ea2c495e953514bd2383c944cd5099e4e27b39b00",
+  "recovered_logical_sha256": "435c0e26df0c1e2cfcc4922ea2c495e953514bd2383c944cd5099e4e27b39b00",
+  "sqlite_integrity_check": "ok",
+  "marker_check": {
+    "expected": 6,
+    "stored_rows": 6,
+    "stored_keys": 6,
+    "missing": 0,
+    "unexpected": 0,
+    "duplicate_rows": 0
+  },
+  "primary_marker_check": {
+    "expected": 12,
+    "stored_rows": 12,
+    "stored_keys": 12,
+    "missing": 0,
+    "unexpected": 0,
+    "duplicate_rows": 0
+  },
+  "timeline": [
+    {
+      "event": "pre_checkpoint_marker_committed_after_event",
+      "utc": "2026-11-30T06:48:52.373Z"
+    },
+    {
+      "event": "online_backup_started",
+      "utc": "2026-11-30T06:48:52.422Z"
+    },
+    {
+      "event": "backup_verified",
+      "utc": "2026-11-30T06:48:52.788Z"
+    },
+    {
+      "event": "after_checkpoint_marker_committed",
+      "utc": "2026-11-30T06:48:53.855Z"
+    },
+    {
+      "event": "primary_declared_unavailable_for_recovery_exercise",
+      "utc": "2026-11-30T06:48:53.855Z"
+    },
+    {
+      "event": "sqlite_restore_completed",
+      "utc": "2026-11-30T06:48:54.072Z"
+    },
+    {
+      "event": "verified_correct_recovered_api_response",
+      "utc": "2026-11-30T06:48:54.510Z"
+    }
+  ]
+}

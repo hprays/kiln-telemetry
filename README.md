@@ -82,6 +82,23 @@ flowchart TD
 
 가용성과 처리량은 개인 PC 한 대에서 짧게 관측한 값이다. 조회 시험은 요청을 동시에 6개 보내는 폐루프에서 초당 61.34건과 318.93건을 각각 관측했다. 캐시 효과는 신규 쓰기가 멈춘 조건에서 측정했다. [캐시 없음](evidence/capacity-no-cache/summary.json) · [캐시 4초](evidence/capacity-cache/summary.json)
 
+## 기록이 늘어났을 때의 조회 개선
+
+요약 요청마다 모든 관측을 정렬해 집계하던 일을 쓰기 시점으로 옮겼다. SQLite가 신규 관측을 저장하는 트랜잭션 안에서 가마별 건수와 최고 온도 및 최신 관측 키를 갱신한다. 묶음 전송은 요청과 커밋을 줄이고 기존 캐시는 같은 요약의 반복 조회를 줄인다. 캐시 미스는 가마별 요약 6행과 해당 최신 관측만 읽는다. 회차의 최근 720점은 복합 인덱스 순서로 읽는다. [저장·조회 구현](app/storage.py)
+
+합성 관측 23761건이 든 기존 DB와 게이트웨이를 그대로 둔 채 Terraform으로 수집기 두 개만 업데이트했다. 초당 20요청·10초 시험을 전후 3회씩 실행했고 양쪽 캐시는 0초였다. p95는 실제 보낸 요청의 예정 시각 기준 지연으로 구했다. 전송하지 못한 요청은 200ms 목표 검사에서 실패로 셌다. 표에는 회차별 p95의 중앙값을 적었다. [전후 원자료와 갱신 계획](evidence/read-path-upgrade.json)
+
+| 지표 | 기존 | 개선 |
+|---|---:|---:|
+| 요약 지연 p95의 회차 중앙값 | 1774.1ms | 42.3ms |
+| 200ms 이내 유효 응답 | 136/600건 | 600/600건 |
+| 회차 곡선 지연 p95 · 순차 40회 | 52.2ms | 48.8ms |
+| SQLite 파일 | 1724416바이트 | 2990080바이트 |
+
+요약 전체와 720점 곡선의 응답 해시는 변경 전후 일치했다. 곡선 쿼리의 임시 정렬은 실행 계획에서 사라졌고 DB 파일은 약 73% 커졌다. 조회 시험 중에는 쓰기를 멈췄다. 별도 적재 재시험에서는 초당 60건을 제공해 720건을 모두 저장했다. 수집기 중단 재시험의 중단 중 유효 조회는 27/27건이었다. [적재 재시험](evidence/upgrade-s2/summary.json) · [장애 재시험](evidence/upgrade-s1/summary.json) · [복원 재시험](evidence/upgrade-recovery/summary.json)
+
+개선 코드도 빈 Terraform 환경에서 초기화와 생성 및 삭제를 다시 확인했다. [신규 설치 재시험](evidence/optimized-fresh.json)
+
 ## 실행
 
 Windows 10 또는 11, Python 3.10 이상, Terraform 1.9 이상 2.0 미만이 필요하다. 정적 분석에는 TFLint를 사용한다. 최초 `init`은 provider를 받아야 한다. 아래 명령은 프로젝트 루트에서 PowerShell로 실행한다. [도구 버전과 배포처](THIRD_PARTY.md)
@@ -124,6 +141,10 @@ python tests/recovery.py --out .runs/recovery
 ```
 
 각 실행의 출력 경로를 새 디렉터리로 지정한다. `terraform -chdir=terraform destroy`는 관리 중인 실습 프로세스와 서버 DB·백업을 삭제한다. 센서 대기열과 검증 결과는 `.runs/`에 남는다. 보존할 실제 데이터 대신 이 프로젝트가 생성한 실습 데이터로 실행한다.
+
+`python -B tests/verify_regressions.py -v`로 동시 중복 저장과 묶음 충돌 롤백 및 수집기 간 캐시 갱신을 확인할 수 있다. 임시 DB를 사용하므로 Terraform 배포 없이 실행된다. 10회 반복에서 매회 3개 검사를 통과했다. [반복 검사 결과](evidence/regression-checks.json)
+
+`python -B -m unittest discover -s tests -p 'verify_*.py' -v`로 위 검사와 구버전 DB 동시 이관 및 늦은 관측과 동률 정렬, 두 백업 형식의 복원을 함께 실행할 수 있다.
 
 **보안 검사.** 리스너 소유자와 바인딩, 인증 파일 접근권한, 읽기·쓰기 경로 등 12개 검사를 통과했다. TFLint 0.55.1의 검사 결과는 이슈 0건, 오류 0건이었다. 초기 계획에서 API 환경값이 배포 전까지 미확정으로 남아 자체 정책 검사가 실패했다. 인증정보 교체 의존성을 Terraform의 `replace_triggered_by`로 옮긴 뒤 정상 계획과 위반 대조군 두 개를 다시 검사했다. [실행 중 접근 제어](evidence/access-controls.json) · [정적 분석](evidence/base-static.json) · [계획 정책 검사](evidence/recreate-plan.json)
 

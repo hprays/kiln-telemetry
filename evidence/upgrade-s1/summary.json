@@ -1,0 +1,87 @@
+{
+  "scenario": "outage",
+  "label": "upgrade-s1",
+  "start_utc": "2026-11-30T06:48:33.857Z",
+  "end_utc": "2026-11-30T06:48:39.889Z",
+  "firing_id": "run-3b325972b5234c",
+  "sensors": 6,
+  "ticks_per_sensor": 60,
+  "offered_hz_per_sensor": 10.0,
+  "batch_max": 12,
+  "flush_ms": 200,
+  "duration_s": 5.956,
+  "client_ack_window_s": 5.963,
+  "acknowledged": 360,
+  "records_per_s": 60.372,
+  "attempts": 31,
+  "ack_saved_requests": 30,
+  "status_counts": {
+    "201": 30,
+    "200": 1
+  },
+  "deduplicated_on_server": 12,
+  "client_ack_p50_ms": 142.054,
+  "client_ack_p95_ms": 176.32,
+  "client_ack_max_ms": 264.027,
+  "ok_post_p95_ms": 69.293,
+  "max_outbox_observed": 18,
+  "outbox_remaining": 0,
+  "db_check": {
+    "expected": 360,
+    "stored_rows": 360,
+    "stored_keys": 360,
+    "missing": 0,
+    "unexpected": 0,
+    "duplicate_rows": 0
+  },
+  "chart_check": {
+    "kiln": "K03",
+    "points": 60,
+    "times_sequences_temperatures_match": true
+  },
+  "probe_total": 55,
+  "probe_ok": 55,
+  "probe_availability_pct": 100.0,
+  "probe_p95_ms": 43.945,
+  "fault": {
+    "confirmed_stop_s": 1.6582,
+    "restart_requested_s": 4.6623,
+    "poll_period_ms": 100,
+    "first_success_after_confirmed_stop_s": 0.3504,
+    "first_success_node": "kiln-2",
+    "success_while_stopped": 27,
+    "probes_while_stopped": 27,
+    "nodes_while_stopped": [
+      "kiln-2"
+    ]
+  },
+  "events": [
+    {
+      "event": "stop_requested",
+      "t_s": 1.5038,
+      "utc": "2026-11-30T06:48:35.371Z"
+    },
+    {
+      "event": "target_stopped",
+      "t_s": 1.6582,
+      "utc": "2026-11-30T06:48:35.522Z"
+    },
+    {
+      "event": "outbox_checked_from_independent_connection",
+      "t_s": 4.6619,
+      "utc": "2026-11-30T06:48:38.528Z",
+      "pending": 6
+    },
+    {
+      "event": "restart_requested",
+      "t_s": 4.6623,
+      "utc": "2026-11-30T06:48:38.528Z"
+    },
+    {
+      "event": "target_restarted",
+      "t_s": 5.2362,
+      "utc": "2026-11-30T06:48:39.100Z"
+    }
+  ],
+  "errors": []
+}

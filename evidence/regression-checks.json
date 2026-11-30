@@ -1,0 +1,65 @@
+{
+  "started_utc": "2026-11-30T06:27:04+00:00",
+  "ended_utc": "2026-11-30T06:27:09+00:00",
+  "python": "3.11.7",
+  "sqlite": "3.41.2",
+  "scope": "Temporary SQLite databases and collector objects; no deployment resources changed.",
+  "cases": [
+    "test_both_cached_collectors_refresh_after_commit",
+    "test_concurrent_writers_store_one_copy",
+    "test_conflict_rolls_back_earlier_rows_and_revision"
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "passed": 3,
+      "elapsed_s": 0.497
+    },
+    {
+      "run": 2,
+      "passed": 3,
+      "elapsed_s": 0.438
+    },
+    {
+      "run": 3,
+      "passed": 3,
+      "elapsed_s": 0.44
+    },
+    {
+      "run": 4,
+      "passed": 3,
+      "elapsed_s": 0.436
+    },
+    {
+      "run": 5,
+      "passed": 3,
+      "elapsed_s": 0.465
+    },
+    {
+      "run": 6,
+      "passed": 3,
+      "elapsed_s": 0.455
+    },
+    {
+      "run": 7,
+      "passed": 3,
+      "elapsed_s": 0.435
+    },
+    {
+      "run": 8,
+      "passed": 3,
+      "elapsed_s": 0.446
+    },
+    {
+      "run": 9,
+      "passed": 3,
+      "elapsed_s": 0.493
+    },
+    {
+      "run": 10,
+      "passed": 3,
+      "elapsed_s": 0.487
+    }
+  ],
+  "total_passed": 30
+}

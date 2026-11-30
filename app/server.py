@@ -187,7 +187,7 @@ def main():
             parser.error("cache seconds must be finite and nonnegative")
         if not args.node.isascii() or not args.node.isprintable():
             parser.error("invalid node name")
-        storage.readiness(args.db)
+        storage.prepare(args.db)
         api = Telemetry(args.db, args.node, args.cache_seconds, token_bytes(args.token_file))
         base = Path(__file__).resolve().parent
         with Listener(("127.0.0.1", args.port), Receiver) as service:

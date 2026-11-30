@@ -1,0 +1,397 @@
+{
+  "scope": "Same isolated Terraform deployment and 23761 synthetic observations; cache disabled.",
+  "workload": "Three 10-second runs per version, 20 summary requests per second. Fixed data, no writes.",
+  "verification": {
+    "source_commit": "02f45dbdb0e2d6f4b0038d7bac9bb25cffb29206",
+    "upgrade": {
+      "actions": {
+        "shell_script.credential": [
+          "no-op"
+        ],
+        "shell_script.api[1]": [
+          "update"
+        ],
+        "shell_script.backups": [
+          "no-op"
+        ],
+        "shell_script.gateway": [
+          "no-op"
+        ],
+        "shell_script.api[0]": [
+          "update"
+        ],
+        "shell_script.store": [
+          "no-op"
+        ]
+      },
+      "rows_preserved": 23761,
+      "summary_rows": 6,
+      "quick_check": "ok",
+      "steady_noop_resources": 6,
+      "app_sha256": {
+        "storage.py": "a2057c6644a1e708ee788f259bb8b0f5ca59be84243ec380521a424017bf9ed4",
+        "server.py": "a1acf6e1aa0e61b4ea0d2f79c6def3a74bae0d2bd69d570d1b621a56a4c286ac"
+      }
+    },
+    "teardown": {
+      "state_resources": 0,
+      "runtime_removed": true,
+      "listeners_closed": true
+    }
+  },
+  "identical_responses": [
+    "full summary",
+    "720-point curve"
+  ],
+  "baseline": {
+    "started_utc": "2026-11-30T06:46:19.385Z",
+    "stored_observations": 23761,
+    "curve_plan": [
+      "SEARCH readings USING PRIMARY KEY (kiln_id=? AND firing_id=?)",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ],
+    "database_bytes": 1724416,
+    "summary_snapshot": {
+      "requests": 6,
+      "p50_ms": 120.212,
+      "p95_ms": 144.164,
+      "response_sha256": "c61f6232a45b1b24caecb4dd97b28a0d8e2023444867a1cb6c1fc36e59cf6e30"
+    },
+    "curve": {
+      "requests": 40,
+      "p50_ms": 34.36,
+      "p95_ms": 52.22,
+      "response_sha256": "65d1a50d2a2550116c9fbbb0336cdb152fa706881e7aab2fb6c13b8655dc6ed4"
+    },
+    "load": [
+      {
+        "started_utc": "2026-11-30T06:46:22.149Z",
+        "ended_utc": "2026-11-30T06:46:33.697Z",
+        "mode": "open",
+        "duration_s": 10,
+        "workers": 8,
+        "offered_rate_per_s": 20,
+        "cache_seconds_by_replica": {
+          "kiln-1": 0.0,
+          "kiln-2": 0.0
+        },
+        "offered": 200,
+        "successful": 199,
+        "failures": 1,
+        "client_shed": 1,
+        "elapsed_with_drain_s": 11.5071,
+        "successful_rps": 17.294,
+        "http_p95_ms": 657.484,
+        "scheduled_p95_ms": 1555.99,
+        "slo_threshold_ms": 200,
+        "slo_target_pct": 99.0,
+        "slo_good": 132,
+        "slo_good_pct": 66.0,
+        "slo_met": false,
+        "node_counts": {
+          "kiln-2": 100,
+          "kiln-1": 99
+        },
+        "origin_summary_queries": 199,
+        "origin_query_total_ms": 49063.86,
+        "cache_hits": 0,
+        "cache_hit_pct": 0.0,
+        "process_usage": {
+          "kiln-gateway": {
+            "mean_cpu_pct_one_logical_core": 7.73,
+            "start_rss_mib": 23.508,
+            "end_rss_mib": 23.602
+          },
+          "kiln-1": {
+            "mean_cpu_pct_one_logical_core": 211.38,
+            "start_rss_mib": 27.852,
+            "end_rss_mib": 28.652
+          },
+          "kiln-2": {
+            "mean_cpu_pct_one_logical_core": 214.09,
+            "start_rss_mib": 27.613,
+            "end_rss_mib": 28.199
+          }
+        }
+      },
+      {
+        "started_utc": "2026-11-30T06:46:34.663Z",
+        "ended_utc": "2026-11-30T06:46:46.180Z",
+        "mode": "open",
+        "duration_s": 10,
+        "workers": 8,
+        "offered_rate_per_s": 20,
+        "cache_seconds_by_replica": {
+          "kiln-1": 0.0,
+          "kiln-2": 0.0
+        },
+        "offered": 200,
+        "successful": 161,
+        "failures": 39,
+        "client_shed": 39,
+        "elapsed_with_drain_s": 11.4724,
+        "successful_rps": 14.034,
+        "http_p95_ms": 680.562,
+        "scheduled_p95_ms": 1774.132,
+        "slo_threshold_ms": 200,
+        "slo_target_pct": 99.0,
+        "slo_good": 2,
+        "slo_good_pct": 1.0,
+        "slo_met": false,
+        "node_counts": {
+          "kiln-1": 81,
+          "kiln-2": 80
+        },
+        "origin_summary_queries": 161,
+        "origin_query_total_ms": 83960.86,
+        "cache_hits": 0,
+        "cache_hit_pct": 0.0,
+        "process_usage": {
+          "kiln-gateway": {
+            "mean_cpu_pct_one_logical_core": 14.43,
+            "start_rss_mib": 23.602,
+            "end_rss_mib": 23.609
+          },
+          "kiln-1": {
+            "mean_cpu_pct_one_logical_core": 361.5,
+            "start_rss_mib": 28.016,
+            "end_rss_mib": 28.23
+          },
+          "kiln-2": {
+            "mean_cpu_pct_one_logical_core": 356.19,
+            "start_rss_mib": 28.297,
+            "end_rss_mib": 28.418
+          }
+        }
+      },
+      {
+        "started_utc": "2026-11-30T06:46:47.195Z",
+        "ended_utc": "2026-11-30T06:46:59.129Z",
+        "mode": "open",
+        "duration_s": 10,
+        "workers": 8,
+        "offered_rate_per_s": 20,
+        "cache_seconds_by_replica": {
+          "kiln-1": 0.0,
+          "kiln-2": 0.0
+        },
+        "offered": 200,
+        "successful": 158,
+        "failures": 42,
+        "client_shed": 42,
+        "elapsed_with_drain_s": 11.9004,
+        "successful_rps": 13.277,
+        "http_p95_ms": 834.843,
+        "scheduled_p95_ms": 2075.974,
+        "slo_threshold_ms": 200,
+        "slo_target_pct": 99.0,
+        "slo_good": 2,
+        "slo_good_pct": 1.0,
+        "slo_met": false,
+        "node_counts": {
+          "kiln-2": 79,
+          "kiln-1": 79
+        },
+        "origin_summary_queries": 158,
+        "origin_query_total_ms": 87159.08,
+        "cache_hits": 0,
+        "cache_hit_pct": 0.0,
+        "process_usage": {
+          "kiln-gateway": {
+            "mean_cpu_pct_one_logical_core": 12.33,
+            "start_rss_mib": 23.609,
+            "end_rss_mib": 23.637
+          },
+          "kiln-1": {
+            "mean_cpu_pct_one_logical_core": 349.81,
+            "start_rss_mib": 28.051,
+            "end_rss_mib": 28.309
+          },
+          "kiln-2": {
+            "mean_cpu_pct_one_logical_core": 354.53,
+            "start_rss_mib": 28.359,
+            "end_rss_mib": 28.227
+          }
+        }
+      }
+    ],
+    "ended_utc": "2026-11-30T06:46:59.512Z"
+  },
+  "optimized": {
+    "started_utc": "2026-11-30T06:47:32.976Z",
+    "stored_observations": 23761,
+    "curve_plan": [
+      "SEARCH readings USING INDEX readings_curve_time (kiln_id=? AND firing_id=?)"
+    ],
+    "summary_tables": [
+      "SCAN r USING COVERING INDEX readings_curve_time",
+      "SEARCH s USING PRIMARY KEY (kiln_id=?)"
+    ],
+    "database_bytes": 2990080,
+    "summary_snapshot": {
+      "requests": 6,
+      "p50_ms": 21.455,
+      "p95_ms": 31.776,
+      "response_sha256": "c61f6232a45b1b24caecb4dd97b28a0d8e2023444867a1cb6c1fc36e59cf6e30"
+    },
+    "curve": {
+      "requests": 40,
+      "p50_ms": 31.855,
+      "p95_ms": 48.761,
+      "response_sha256": "65d1a50d2a2550116c9fbbb0336cdb152fa706881e7aab2fb6c13b8655dc6ed4"
+    },
+    "load": [
+      {
+        "started_utc": "2026-11-30T06:47:34.609Z",
+        "ended_utc": "2026-11-30T06:47:44.642Z",
+        "mode": "open",
+        "duration_s": 10,
+        "workers": 8,
+        "offered_rate_per_s": 20,
+        "cache_seconds_by_replica": {
+          "kiln-1": 0.0,
+          "kiln-2": 0.0
+        },
+        "offered": 200,
+        "successful": 200,
+        "failures": 0,
+        "client_shed": 0,
+        "elapsed_with_drain_s": 10.0005,
+        "successful_rps": 19.999,
+        "http_p95_ms": 41.664,
+        "scheduled_p95_ms": 42.348,
+        "slo_threshold_ms": 200,
+        "slo_target_pct": 99.0,
+        "slo_good": 200,
+        "slo_good_pct": 100.0,
+        "slo_met": true,
+        "node_counts": {
+          "kiln-2": 100,
+          "kiln-1": 100
+        },
+        "origin_summary_queries": 200,
+        "origin_query_total_ms": 650.47,
+        "cache_hits": 0,
+        "cache_hit_pct": 0.0,
+        "process_usage": {
+          "kiln-gateway": {
+            "mean_cpu_pct_one_logical_core": 5.62,
+            "start_rss_mib": 23.117,
+            "end_rss_mib": 23.117
+          },
+          "kiln-1": {
+            "mean_cpu_pct_one_logical_core": 5.93,
+            "start_rss_mib": 27.656,
+            "end_rss_mib": 27.785
+          },
+          "kiln-2": {
+            "mean_cpu_pct_one_logical_core": 5.31,
+            "start_rss_mib": 27.516,
+            "end_rss_mib": 27.574
+          }
+        }
+      },
+      {
+        "started_utc": "2026-11-30T06:47:45.279Z",
+        "ended_utc": "2026-11-30T06:47:55.326Z",
+        "mode": "open",
+        "duration_s": 10,
+        "workers": 8,
+        "offered_rate_per_s": 20,
+        "cache_seconds_by_replica": {
+          "kiln-1": 0.0,
+          "kiln-2": 0.0
+        },
+        "offered": 200,
+        "successful": 200,
+        "failures": 0,
+        "client_shed": 0,
+        "elapsed_with_drain_s": 10.0009,
+        "successful_rps": 19.998,
+        "http_p95_ms": 49.32,
+        "scheduled_p95_ms": 49.952,
+        "slo_threshold_ms": 200,
+        "slo_target_pct": 99.0,
+        "slo_good": 200,
+        "slo_good_pct": 100.0,
+        "slo_met": true,
+        "node_counts": {
+          "kiln-2": 100,
+          "kiln-1": 100
+        },
+        "origin_summary_queries": 200,
+        "origin_query_total_ms": 829.28,
+        "cache_hits": 0,
+        "cache_hit_pct": 0.0,
+        "process_usage": {
+          "kiln-gateway": {
+            "mean_cpu_pct_one_logical_core": 6.25,
+            "start_rss_mib": 23.117,
+            "end_rss_mib": 23.117
+          },
+          "kiln-1": {
+            "mean_cpu_pct_one_logical_core": 7.81,
+            "start_rss_mib": 27.785,
+            "end_rss_mib": 28.051
+          },
+          "kiln-2": {
+            "mean_cpu_pct_one_logical_core": 8.12,
+            "start_rss_mib": 27.574,
+            "end_rss_mib": 27.812
+          }
+        }
+      },
+      {
+        "started_utc": "2026-11-30T06:47:55.908Z",
+        "ended_utc": "2026-11-30T06:48:05.958Z",
+        "mode": "open",
+        "duration_s": 10,
+        "workers": 8,
+        "offered_rate_per_s": 20,
+        "cache_seconds_by_replica": {
+          "kiln-1": 0.0,
+          "kiln-2": 0.0
+        },
+        "offered": 200,
+        "successful": 200,
+        "failures": 0,
+        "client_shed": 0,
+        "elapsed_with_drain_s": 10.0009,
+        "successful_rps": 19.998,
+        "http_p95_ms": 37.464,
+        "scheduled_p95_ms": 37.885,
+        "slo_threshold_ms": 200,
+        "slo_target_pct": 99.0,
+        "slo_good": 200,
+        "slo_good_pct": 100.0,
+        "slo_met": true,
+        "node_counts": {
+          "kiln-2": 100,
+          "kiln-1": 100
+        },
+        "origin_summary_queries": 200,
+        "origin_query_total_ms": 680.71,
+        "cache_hits": 0,
+        "cache_hit_pct": 0.0,
+        "process_usage": {
+          "kiln-gateway": {
+            "mean_cpu_pct_one_logical_core": 7.34,
+            "start_rss_mib": 23.117,
+            "end_rss_mib": 23.117
+          },
+          "kiln-1": {
+            "mean_cpu_pct_one_logical_core": 5.62,
+            "start_rss_mib": 28.051,
+            "end_rss_mib": 27.973
+          },
+          "kiln-2": {
+            "mean_cpu_pct_one_logical_core": 5.78,
+            "start_rss_mib": 27.816,
+            "end_rss_mib": 27.816
+          }
+        }
+      }
+    ],
+    "ended_utc": "2026-11-30T06:48:06.329Z"
+  }
+}
