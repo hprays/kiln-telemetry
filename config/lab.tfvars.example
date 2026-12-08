@@ -1,0 +1,4 @@
+# 별도 작업 폴더에서 시연과 복구 실험에 사용한 설정
+ingress_port  = 18470
+replicas      = 2
+cache_seconds = 4

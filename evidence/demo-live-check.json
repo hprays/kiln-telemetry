@@ -1,0 +1,15 @@
+{
+  "before": "관측 시각 기준 · 최근 59건 · 표시 구간 누락 1건",
+  "after": "관측 시각 기준 · 최근 60건 · 표시 구간 누락 0건",
+  "late_batch": {
+    "status": 201,
+    "accepted": 6,
+    "duplicates": 0
+  },
+  "retransmitted_batch": {
+    "status": 200,
+    "accepted": 0,
+    "duplicates": 6
+  },
+  "validated_curve_points": 60
+}
