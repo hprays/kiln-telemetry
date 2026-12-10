@@ -8,9 +8,10 @@ Codex는 서비스 후보 비교와 Python·Terraform 코드 작성에 사용했
 
 ## 결과 확인
 
-- **배포**는 저장한 Terraform 계획과 실제 상태를 비교했다. 새 폴더에서 설치한 뒤 수집기 간 재전송과 충돌 거부를 확인했다. [새 설치 기록](evidence/clean-install.json)
-- **장애·부하**는 HTTP 응답과 DB의 저장 키를 대조했다. 8개 시험의 요청 수와 확인 지연 p95를 CSV에서 다시 계산했다. [재계산 코드](checks/recorded_trials.py)
-- **복구**는 별도 DB를 열어 API의 건수와 리비전 및 전체 행 해시를 원본 체크포인트와 비교했다. [복구 결과](evidence/recovery-managed/summary.json)
+- 저장한 Terraform 계획을 실제 배포 상태와 비교했다. 새 설치에서 다른 수집기로 재전송해도 기록이 중복되지 않는지와 충돌 요청이 거부되는지 확인했다. [새 설치 기록](evidence/clean-install.json)
+- 장애와 부하 시험의 HTTP 응답을 DB 저장 키와 대조했다. 8개 시험의 요청 수와 확인 지연 p95를 CSV에서 다시 계산했다. [재계산 코드](checks/recorded_trials.py)
+- 복구용 DB의 건수, 리비전, 전체 행 해시를 원본 체크포인트와 비교했다. [복구 결과](evidence/recovery-managed/summary.json)
+- 게이트웨이 변경 감지를 수정한 뒤 별도 환경에 배포했다. 세 프로세스의 재기동과 기존 기록 보존을 확인한 뒤 부하 시험을 세 번 실행했다. [추가 배포·부하 검증](evidence/gateway-update-recheck/README.md)
 
 ## 수정한 사례
 

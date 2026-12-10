@@ -1,0 +1,120 @@
+{
+  "started_utc": "2026-12-10T05:05:39.834732+00:00",
+  "base_commit": "d7ba7ca0dae5779d6dd7f5716e243bedd8c0a3c1",
+  "terraform_main_sha256": "8b8309455bdf27d3af6c78b53da418f3c6a1dc7f4ddb36ceb3d2c72a0fab6485",
+  "scope": "One Windows host, isolated directory and separate loopback listeners",
+  "create_plan": {
+    "shell_script.api[0]": [
+      "create"
+    ],
+    "shell_script.api[1]": [
+      "create"
+    ],
+    "shell_script.backups": [
+      "create"
+    ],
+    "shell_script.credential": [
+      "create"
+    ],
+    "shell_script.gateway": [
+      "create"
+    ],
+    "shell_script.store": [
+      "create"
+    ]
+  },
+  "shared_http_change_plan": {
+    "shell_script.api[0]": [
+      "update"
+    ],
+    "shell_script.api[1]": [
+      "update"
+    ],
+    "shell_script.gateway": [
+      "update"
+    ]
+  },
+  "apply_to_valid_summary_seconds": 3.8373,
+  "restarted": {
+    "kiln-gateway": true,
+    "kiln-1": true,
+    "kiln-2": true
+  },
+  "summary_and_curve_preserved": true,
+  "steady_plan_changes": 0,
+  "mixed_starting_observations": 23773,
+  "mixed_runs": [
+    {
+      "run": 1,
+      "scheduled_read_p95_ms": 54.549,
+      "reads_within_200ms": 240,
+      "reads_offered": 240,
+      "slo_met": true,
+      "sensor_confirmed": 720,
+      "remaining_outbox": 0,
+      "db_check": {
+        "expected": 720,
+        "stored_rows": 720,
+        "stored_keys": 720,
+        "missing": 0,
+        "unexpected": 0,
+        "duplicate_rows": 0
+      }
+    },
+    {
+      "run": 2,
+      "scheduled_read_p95_ms": 61.465,
+      "reads_within_200ms": 240,
+      "reads_offered": 240,
+      "slo_met": true,
+      "sensor_confirmed": 720,
+      "remaining_outbox": 0,
+      "db_check": {
+        "expected": 720,
+        "stored_rows": 720,
+        "stored_keys": 720,
+        "missing": 0,
+        "unexpected": 0,
+        "duplicate_rows": 0
+      }
+    },
+    {
+      "run": 3,
+      "scheduled_read_p95_ms": 57.147,
+      "reads_within_200ms": 240,
+      "reads_offered": 240,
+      "slo_met": true,
+      "sensor_confirmed": 720,
+      "remaining_outbox": 0,
+      "db_check": {
+        "expected": 720,
+        "stored_rows": 720,
+        "stored_keys": 720,
+        "missing": 0,
+        "unexpected": 0,
+        "duplicate_rows": 0
+      }
+    }
+  ],
+  "cleanup_plan": {
+    "shell_script.api[0]": [
+      "delete"
+    ],
+    "shell_script.api[1]": [
+      "delete"
+    ],
+    "shell_script.backups": [
+      "delete"
+    ],
+    "shell_script.credential": [
+      "delete"
+    ],
+    "shell_script.gateway": [
+      "delete"
+    ],
+    "shell_script.store": [
+      "delete"
+    ]
+  },
+  "isolated_resources_destroyed": true
+}

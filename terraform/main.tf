@@ -6,7 +6,9 @@ locals {
     for file in fileset(local.app_dir, "*") : file
     if endswith(file, ".py") || endswith(file, ".html") || endswith(file, ".css") || endswith(file, ".js")
   ])
-  app_hash = sha256(join("", [for file in local.source_files : filesha256("${local.app_dir}/${file}")]))
+  app_hash        = sha256(join("", [for file in local.source_files : filesha256("${local.app_dir}/${file}")]))
+  gateway_sources = ["gateway.py", "httpbase.py"]
+  gateway_hash    = sha256(join("", [for file in local.gateway_sources : filesha256("${local.app_dir}/${file}")]))
 }
 
 resource "shell_script" "store" {
@@ -80,7 +82,7 @@ resource "shell_script" "gateway" {
     BIND_HOST   = "127.0.0.1"
     PORT        = tostring(var.ingress_port)
     BACKENDS    = join(",", local.node_ports)
-    SOURCE_HASH = filesha256("${local.app_dir}/gateway.py")
+    SOURCE_HASH = local.gateway_hash
     HELPER_HASH = local.helper_hash
   }
   lifecycle_commands {
